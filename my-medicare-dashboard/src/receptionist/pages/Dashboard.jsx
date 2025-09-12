@@ -3,6 +3,7 @@ import { patientAPI } from "../../services/apiService";
 import RegisterPatientForm from "../components/RegisterPatientForm.jsx";
 import ReceptionistAppointments from "../components/ReceptionistAppointments.jsx";
 import ReceptionistWelcomeCard from "../components/ReceptionistWelcomeCard.jsx";
+import ReceptionistStats from "../components/ReceptionistStats.jsx";
 
 const Dashboard = () => {
   const [patients, setPatients] = useState([]);
@@ -62,6 +63,7 @@ const Dashboard = () => {
       </h1>
 
       <ReceptionistWelcomeCard />
+      <ReceptionistStats />
 
       {/* Navigation Tabs */}
       <div className="flex space-x-4 mb-6">

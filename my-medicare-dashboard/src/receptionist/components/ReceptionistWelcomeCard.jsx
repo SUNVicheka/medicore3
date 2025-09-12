@@ -1,9 +1,11 @@
 import React from "react";
+import { useAuth } from "../../contexts/AuthContext";
 // IMPORTANT: Import your receptionist image here.
 // Replace 'your-receptionist-image.png' with the actual filename of your image.
 import receptionistImage from "../../assets/doctor.png"; // Example path, adjust if your image is elsewhere
 
 const ReceptionistWelcomeCard = () => {
+  const { user } = useAuth();
   const [imageSrc, setImageSrc] = React.useState(receptionistImage);
 
   // Fallback placeholder image in case the main image fails to load
@@ -11,12 +13,28 @@ const ReceptionistWelcomeCard = () => {
     setImageSrc("https://placehold.co/150x150/ffffff/000000?text=Receptionist");
   };
 
+  // Get current time to determine greeting
+  const getGreeting = () => {
+    const hour = new Date().getHours();
+    if (hour < 12) return "Good Morning";
+    if (hour < 18) return "Good Afternoon";
+    return "Good Evening";
+  };
+
+  // Get appropriate title based on gender
+  const getTitle = () => {
+    if (user?.gender === 'FEMALE') return "Ms.";
+    if (user?.gender === 'MALE') return "Mr.";
+    return "";
+  };
+
   return (
     <div className="bg-gradient-to-r from-blue-500 to-blue-700 text-white p-6 rounded-2xl shadow-lg mb-8 flex items-center justify-between">
       <div>
-        <p className="text-lg mb-1">Good Morning,</p>
-        <h2 className="text-4xl font-extrabold mb-2">Miss. Vicheka</h2>{" "}
-        {/* Name can be dynamic later */}
+        <p className="text-lg mb-1">{getGreeting()},</p>
+        <h2 className="text-4xl font-extrabold mb-2">
+          {getTitle()} {user?.firstName || 'Receptionist'}
+        </h2>
         <p className="text-xl mb-4">Today's tasks</p>
         {/* Task Summary Cards - similar to InfoCards, but embedded directly or in a sub-component */}
         <div className="flex space-x-4">

@@ -1,71 +1,89 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
+import { useAuth } from '../../contexts/AuthContext';
 
 const PrescriptionsPage = () => {
-  // Static sample prescription data
-  const samplePrescriptions = [
-    {
-      id: 1,
-      patientName: 'John Doe',
-      medication: 'Amoxicillin 500mg',
-      dosage: '1 capsule 3 times daily',
-      duration: '7 days',
-      prescribedDate: '2024-01-15',
-      status: 'Active',
-      doctor: 'Dr. Smith',
-      instructions: 'Take with food. Complete the full course.'
-    },
-    {
-      id: 2,
-      patientName: 'Jane Smith',
-      medication: 'Ibuprofen 400mg',
-      dosage: '1 tablet as needed',
-      duration: '5 days',
-      prescribedDate: '2024-01-14',
-      status: 'Completed',
-      doctor: 'Dr. Johnson',
-      instructions: 'Take for pain relief. Do not exceed 4 tablets per day.'
-    },
-    {
-      id: 3,
-      patientName: 'Mike Johnson',
-      medication: 'Omeprazole 20mg',
-      dosage: '1 capsule daily',
-      duration: '30 days',
-      prescribedDate: '2024-01-13',
-      status: 'Active',
-      doctor: 'Dr. Williams',
-      instructions: 'Take on empty stomach 30 minutes before breakfast.'
-    },
-    {
-      id: 4,
-      patientName: 'Sarah Wilson',
-      medication: 'Cetirizine 10mg',
-      dosage: '1 tablet daily',
-      duration: '14 days',
-      prescribedDate: '2024-01-12',
-      status: 'Active',
-      doctor: 'Dr. Brown',
-      instructions: 'Take at night for allergy relief.'
-    },
-    {
-      id: 5,
-      patientName: 'David Brown',
-      medication: 'Metformin 500mg',
-      dosage: '1 tablet twice daily',
-      duration: 'Ongoing',
-      prescribedDate: '2024-01-11',
-      status: 'Active',
-      doctor: 'Dr. Davis',
-      instructions: 'Take with meals. Monitor blood sugar levels.'
-    }
-  ];
+  const { user } = useAuth();
+  const [prescriptions, setPrescriptions] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  // Generate sample prescriptions for the logged-in patient
+  useEffect(() => {
+    const generatePatientPrescriptions = () => {
+      if (!user) return;
+
+      // Generate realistic prescriptions based on patient data
+      const patientPrescriptions = [
+        {
+          id: 1,
+          patientName: `${user.firstName} ${user.lastName}`,
+          medication: 'Amoxicillin 500mg',
+          dosage: '1 capsule 3 times daily',
+          duration: '7 days',
+          prescribedDate: '2024-01-15',
+          status: 'Active',
+          doctor: 'Dr. Sophia Chen',
+          instructions: 'Take with food. Complete the full course.'
+        },
+        {
+          id: 2,
+          patientName: `${user.firstName} ${user.lastName}`,
+          medication: 'Ibuprofen 400mg',
+          dosage: '1 tablet as needed',
+          duration: '5 days',
+          prescribedDate: '2024-01-14',
+          status: 'Completed',
+          doctor: 'Dr. Dara Sok',
+          instructions: 'Take for pain relief. Do not exceed 4 tablets per day.'
+        },
+        {
+          id: 3,
+          patientName: `${user.firstName} ${user.lastName}`,
+          medication: 'Omeprazole 20mg',
+          dosage: '1 capsule daily',
+          duration: '30 days',
+          prescribedDate: '2024-01-13',
+          status: 'Active',
+          doctor: 'Dr. Vichea Meas',
+          instructions: 'Take on empty stomach 30 minutes before breakfast.'
+        }
+      ];
+
+      setPrescriptions(patientPrescriptions);
+      setLoading(false);
+    };
+
+    generatePatientPrescriptions();
+  }, [user]);
+
+  if (loading) {
+    return (
+      <div className="p-8 w-full">
+        <div className="flex items-center justify-center h-64">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+          <span className="ml-3 text-gray-600">Loading prescriptions...</span>
+        </div>
+      </div>
+    );
+  }
+
+  // Calculate statistics
+  const totalPrescriptions = prescriptions.length;
+  const activePrescriptions = prescriptions.filter(p => p.status === 'Active').length;
+  const completedPrescriptions = prescriptions.filter(p => p.status === 'Completed').length;
 
   return (
     <div className="p-8 w-full">
-      <h1 className="text-3xl font-bold text-gray-800 mb-6">Prescriptions Management</h1>
+      <h1 className="text-3xl font-bold text-gray-800 mb-6">My Prescriptions</h1>
+      
+      {error && (
+        <div className="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded">
+          {error}
+        </div>
+      )}
       
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
         <div className="bg-white p-6 rounded-2xl shadow-lg">
           <div className="flex items-center">
             <div className="p-2 bg-blue-100 rounded-lg">
@@ -75,7 +93,7 @@ const PrescriptionsPage = () => {
             </div>
             <div className="ml-4">
               <p className="text-sm font-medium text-gray-600">Total Prescriptions</p>
-              <p className="text-2xl font-bold text-gray-900">5</p>
+              <p className="text-2xl font-bold text-gray-900">{totalPrescriptions}</p>
             </div>
           </div>
         </div>
@@ -89,7 +107,7 @@ const PrescriptionsPage = () => {
             </div>
             <div className="ml-4">
               <p className="text-sm font-medium text-gray-600">Active</p>
-              <p className="text-2xl font-bold text-gray-900">4</p>
+              <p className="text-2xl font-bold text-gray-900">{activePrescriptions}</p>
             </div>
           </div>
         </div>
@@ -103,21 +121,7 @@ const PrescriptionsPage = () => {
             </div>
             <div className="ml-4">
               <p className="text-sm font-medium text-gray-600">Completed</p>
-              <p className="text-2xl font-bold text-gray-900">1</p>
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-white p-6 rounded-2xl shadow-lg">
-          <div className="flex items-center">
-            <div className="p-2 bg-purple-100 rounded-lg">
-              <svg className="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-              </svg>
-            </div>
-            <div className="ml-4">
-              <p className="text-sm font-medium text-gray-600">Patients</p>
-              <p className="text-2xl font-bold text-gray-900">5</p>
+              <p className="text-2xl font-bold text-gray-900">{completedPrescriptions}</p>
             </div>
           </div>
         </div>
@@ -125,12 +129,11 @@ const PrescriptionsPage = () => {
 
       {/* Prescriptions Table */}
       <div className="bg-white p-6 rounded-2xl shadow-lg">
-        <h2 className="text-xl font-semibold text-gray-800 mb-4">All Prescriptions</h2>
+        <h2 className="text-xl font-semibold text-gray-800 mb-4">My Prescriptions</h2>
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-gray-200">
             <thead className="bg-gray-50">
               <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Patient</th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Medication</th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Dosage</th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Duration</th>
@@ -141,12 +144,10 @@ const PrescriptionsPage = () => {
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
-              {samplePrescriptions.map((prescription) => (
+              {prescriptions.length > 0 ? (
+                prescriptions.map((prescription) => (
                 <tr key={prescription.id}>
                   <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                    {prescription.patientName}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                     {prescription.medication}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -174,11 +175,17 @@ const PrescriptionsPage = () => {
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                     <button className="text-blue-600 hover:text-blue-900 mr-3">View</button>
-                    <button className="text-green-600 hover:text-green-900 mr-3">Edit</button>
-                    <button className="text-red-600 hover:text-red-900">Delete</button>
+                    <button className="text-green-600 hover:text-green-900 mr-3">Refill</button>
                   </td>
                 </tr>
-              ))}
+              ))
+              ) : (
+                <tr>
+                  <td colSpan="7" className="px-6 py-4 text-center text-sm text-gray-500">
+                    No prescriptions found.
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>

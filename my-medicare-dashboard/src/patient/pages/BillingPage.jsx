@@ -1,61 +1,97 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
+import { useAuth } from '../../contexts/AuthContext';
 import BillingHistoryTable from "../components/BillingHistoryTable.jsx";
 
 const BillingPage = () => {
-  // Static sample billing data
-  const sampleBillingHistory = [
-    {
-      id: 1,
-      patientName: "John Doe",
-      service: "General Consultation",
-      amount: 150.0,
-      date: "2024-01-15",
-      status: "Paid",
-      invoiceNumber: "INV-001",
-    },
-    {
-      id: 2,
-      patientName: "Jane Smith",
-      service: "Blood Test",
-      amount: 75.5,
-      date: "2024-01-14",
-      status: "Pending",
-      invoiceNumber: "INV-002",
-    },
-    {
-      id: 3,
-      patientName: "Mike Johnson",
-      service: "X-Ray",
-      amount: 200.0,
-      date: "2024-01-13",
-      status: "Paid",
-      invoiceNumber: "INV-003",
-    },
-    {
-      id: 4,
-      patientName: "Sarah Wilson",
-      service: "Prescription",
-      amount: 45.0,
-      date: "2024-01-12",
-      status: "Paid",
-      invoiceNumber: "INV-004",
-    },
-    {
-      id: 5,
-      patientName: "David Brown",
-      service: "Emergency Care",
-      amount: 350.0,
-      date: "2024-01-11",
-      status: "Pending",
-      invoiceNumber: "INV-005",
-    },
-  ];
+  const { user } = useAuth();
+  const [billingHistory, setBillingHistory] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  // Generate sample billing data for the logged-in patient
+  useEffect(() => {
+    const generatePatientBilling = () => {
+      if (!user) return;
+
+      // Generate realistic billing data based on patient data
+      const patientBilling = [
+        {
+          id: 1,
+          name: `${user.firstName} ${user.lastName}`,
+          type: "General Consultation",
+          amount: 150.0,
+          sendDate: "2024-01-15",
+          dueDate: "2024-01-22",
+          recipient: "Dr. Sophia Chen",
+          status: "Paid",
+        },
+        {
+          id: 2,
+          name: `${user.firstName} ${user.lastName}`,
+          type: "Blood Test",
+          amount: 75.5,
+          sendDate: "2024-01-14",
+          dueDate: "2024-01-21",
+          recipient: "Lab Corp",
+          status: "Pending",
+        },
+        {
+          id: 3,
+          name: `${user.firstName} ${user.lastName}`,
+          type: "Prescription",
+          amount: 45.0,
+          sendDate: "2024-01-13",
+          dueDate: "2024-01-20",
+          recipient: "Pharmacy",
+          status: "Paid",
+        },
+        {
+          id: 4,
+          name: `${user.firstName} ${user.lastName}`,
+          type: "Follow-up Consultation",
+          amount: 120.0,
+          sendDate: "2024-01-12",
+          dueDate: "2024-01-19",
+          recipient: "Dr. Dara Sok",
+          status: "Paid",
+        }
+      ];
+
+      setBillingHistory(patientBilling);
+      setLoading(false);
+    };
+
+    generatePatientBilling();
+  }, [user]);
+
+  if (loading) {
+    return (
+      <div className="p-8 w-full">
+        <div className="flex items-center justify-center h-64">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+          <span className="ml-3 text-gray-600">Loading billing information...</span>
+        </div>
+      </div>
+    );
+  }
+
+  // Calculate statistics
+  const totalAmount = billingHistory.reduce((sum, bill) => sum + parseFloat(bill.amount), 0);
+  const totalInvoices = billingHistory.length;
+  const paidInvoices = billingHistory.filter(bill => bill.status === 'Paid').length;
+  const pendingInvoices = billingHistory.filter(bill => bill.status === 'Pending').length;
 
   return (
     <div className="p-8 w-full">
       <h1 className="text-3xl font-bold text-gray-800 mb-6">
-        Billing Management
+        My Billing
       </h1>
+
+      {error && (
+        <div className="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded">
+          {error}
+        </div>
+      )}
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
@@ -77,8 +113,8 @@ const BillingPage = () => {
               </svg>
             </div>
             <div className="ml-4">
-              <p className="text-sm font-medium text-gray-600">Total Revenue</p>
-              <p className="text-2xl font-bold text-gray-900">$820.50</p>
+              <p className="text-sm font-medium text-gray-600">Total Amount</p>
+              <p className="text-2xl font-bold text-gray-900">${totalAmount.toFixed(2)}</p>
             </div>
           </div>
         </div>
@@ -104,7 +140,7 @@ const BillingPage = () => {
               <p className="text-sm font-medium text-gray-600">
                 Total Invoices
               </p>
-              <p className="text-2xl font-bold text-gray-900">5</p>
+              <p className="text-2xl font-bold text-gray-900">{totalInvoices}</p>
             </div>
           </div>
         </div>
@@ -128,7 +164,7 @@ const BillingPage = () => {
             </div>
             <div className="ml-4">
               <p className="text-sm font-medium text-gray-600">Paid</p>
-              <p className="text-2xl font-bold text-gray-900">3</p>
+              <p className="text-2xl font-bold text-gray-900">{paidInvoices}</p>
             </div>
           </div>
         </div>
@@ -152,7 +188,7 @@ const BillingPage = () => {
             </div>
             <div className="ml-4">
               <p className="text-sm font-medium text-gray-600">Pending</p>
-              <p className="text-2xl font-bold text-gray-900">2</p>
+              <p className="text-2xl font-bold text-gray-900">{pendingInvoices}</p>
             </div>
           </div>
         </div>
@@ -161,9 +197,9 @@ const BillingPage = () => {
       {/* Billing History Table */}
       <div className="bg-white p-6 rounded-2xl shadow-lg">
         <h2 className="text-xl font-semibold text-gray-800 mb-4">
-          Billing History
+          My Billing History
         </h2>
-        <BillingHistoryTable billingHistory={sampleBillingHistory} />
+        <BillingHistoryTable billingHistory={billingHistory} />
       </div>
 
       {/* Note about future implementation */}

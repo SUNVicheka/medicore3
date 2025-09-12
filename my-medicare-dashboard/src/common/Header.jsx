@@ -1,8 +1,30 @@
 import React from "react";
-import { Menu, X } from "lucide-react";
-import AuthModal from "./AuthModal";
+import { Menu, X, LogOut, User } from "lucide-react";
+import { useAuth } from "../contexts/AuthContext";
 
 const Header = ({ sidebarOpen, setSidebarOpen }) => {
+  const { user, logout } = useAuth();
+
+  const getRoleDisplayName = (role) => {
+    const roleMap = {
+      'PATIENT': 'Patient',
+      'DOCTOR': 'Doctor',
+      'RECEPTIONIST': 'Receptionist',
+      'ADMIN': 'Administrator'
+    };
+    return roleMap[role] || role;
+  };
+
+  const getRoleColor = (role) => {
+    const colorMap = {
+      'PATIENT': 'bg-green-100 text-green-800',
+      'DOCTOR': 'bg-blue-100 text-blue-800',
+      'RECEPTIONIST': 'bg-purple-100 text-purple-800',
+      'ADMIN': 'bg-red-100 text-red-800'
+    };
+    return colorMap[role] || 'bg-gray-100 text-gray-800';
+  };
+
   return (
     // Keep the header background dark blue
     <header className="flex justify-between items-center mb-8 bg-blue-800 p-4">
@@ -14,7 +36,7 @@ const Header = ({ sidebarOpen, setSidebarOpen }) => {
         {sidebarOpen ? <X size={24} /> : <Menu size={24} />}
       </button>
 
-      {/* Search Bar Section - Remains as is */}
+      {/* Search Bar Section */}
       <div className="relative w-1/3">
         <input
           type="text"
@@ -33,6 +55,26 @@ const Header = ({ sidebarOpen, setSidebarOpen }) => {
             clipRule="evenodd"
           />
         </svg>
+      </div>
+
+      {/* User Info and Logout */}
+      <div className="flex items-center space-x-4">
+        <div className="flex items-center space-x-2 text-white">
+          <User size={20} />
+          <span className="text-sm">
+            {user?.firstName} {user?.lastName}
+          </span>
+          <span className={`px-2 py-1 rounded-full text-xs font-medium ${getRoleColor(user?.role)}`}>
+            {getRoleDisplayName(user?.role)}
+          </span>
+        </div>
+        <button
+          onClick={logout}
+          className="text-white p-2 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-white transition-colors"
+          title="Logout"
+        >
+          <LogOut size={20} />
+        </button>
       </div>
     </header>
   );

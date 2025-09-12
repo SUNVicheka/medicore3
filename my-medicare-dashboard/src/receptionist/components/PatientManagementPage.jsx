@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { patientAPI } from "../../services/apiService";
 // Import specific Lucide React icons
 import {
   BriefcaseMedical,
@@ -11,84 +12,63 @@ import {
   CalendarPlus,
 } from "lucide-react";
 
-// Dummy data for patients to populate the UI
-const dummyPatients = [
-  {
-    id: "pat001",
-    name: "Sarah Connor",
-    email: "sarah.c@example.com",
-    phone: "555-123-4567",
-    lastVisit: "2025-06-20",
-    status: "Active",
-    avatar: "https://placehold.co/40x40/add8e6/000000?text=SC", // Placeholder for avatar
-  },
-  {
-    id: "pat002",
-    name: "John Doe",
-    email: "john.d@example.com",
-    phone: "555-987-6543",
-    lastVisit: "2025-06-15",
-    status: "Inactive",
-    avatar: "https://placehold.co/40x40/ffc0cb/000000?text=JD",
-  },
-  {
-    id: "pat003",
-    name: "Jane Smith",
-    email: "jane.s@example.com",
-    phone: "555-111-2222",
-    lastVisit: "2025-06-24",
-    status: "Active",
-    avatar: "https://placehold.co/40x40/90ee90/000000?text=JS",
-  },
-  {
-    id: "pat004",
-    name: "Michael Brown",
-    email: "mike.b@example.com",
-    phone: "555-333-4444",
-    lastVisit: "2025-06-25",
-    status: "New", // Example for new patient today
-    avatar: "https://placehold.co/40x40/f0e68c/000000?text=MB",
-  },
-  {
-    id: "pat005",
-    name: "Emily White",
-    email: "emily.w@example.com",
-    phone: "555-555-1212",
-    lastVisit: "2025-06-18",
-    status: "Active",
-    avatar: "https://placehold.co/40x40/dda0dd/000000?text=EW",
-  },
-  {
-    id: "pat006",
-    name: "David Green",
-    email: "david.g@example.com",
-    phone: "555-777-8888",
-    lastVisit: "2025-06-01",
-    status: "Inactive",
-    avatar: "https://placehold.co/40x40/b0e0e6/000000?text=DG",
-  },
-];
-
 const PatientManagementPage = () => {
   const [filter, setFilter] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
+  const [patients, setPatients] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  // Fetch patients from API
+  useEffect(() => {
+    const fetchPatients = async () => {
+      try {
+        setLoading(true);
+        const response = await patientAPI.getPatients({ size: 500 });
+        const patientsData = response.data || response;
+        
+        if (Array.isArray(patientsData)) {
+          // Transform API data to match UI format
+          const transformedPatients = patientsData.map((patient) => ({
+            id: `pat${patient.patientId}`,
+            name: patient.fullName || `${patient.firstName} ${patient.lastName}`,
+            email: "See user account", // Email stored in users table, not patients table
+            phone: patient.contactNumber || "No phone provided",
+            lastVisit: patient.createdAt ? new Date(patient.createdAt).toISOString().slice(0, 10) : "N/A",
+            status: patient.status || "Active",
+            avatar: `https://placehold.co/40x40/add8e6/000000?text=${(patient.firstName || 'P')[0]}${(patient.lastName || 'T')[0]}`,
+            patientId: patient.patientId,
+            bloodGroup: patient.bloodGroup,
+            allergies: patient.allergies,
+            gender: patient.gender,
+            city: patient.city,
+            country: patient.country
+          }));
+          
+          setPatients(transformedPatients);
+        }
+      } catch (err) {
+        console.error("Error fetching patients:", err);
+        setError("Failed to load patients");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchPatients();
+  }, []);
 
   // Calculate summary stats
-  const totalPatients = dummyPatients.length;
-  const activePatients = dummyPatients.filter(
-    (p) => p.status === "Active"
-  ).length;
-  const newPatientsToday = dummyPatients.filter(
-    (p) =>
-      p.status === "New" &&
-      p.lastVisit === new Date().toISOString().slice(0, 10)
-  ).length; // Assuming 'lastVisit' can indicate new registration if today's date
-  const inactivePatients = dummyPatients.filter(
-    (p) => p.status === "Inactive"
-  ).length;
+  const totalPatients = patients.length;
+  const activePatients = patients.filter((p) => p.status === "Active").length;
+  const newPatientsToday = patients.filter((p) => {
+    const today = new Date().toISOString().slice(0, 10);
+    return p.lastVisit === today;
+  }).length;
+  const inactivePatients = patients.filter((p) => p.status === "Inactive").length;
 
   // Filter and search patients
-  const filteredPatients = dummyPatients.filter((patient) => {
+  const filteredPatients = patients.filter((patient) => {
     const matchesFilter = filter === "All" || patient.status === filter;
     const matchesSearch =
       patient.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -96,6 +76,19 @@ const PatientManagementPage = () => {
       patient.phone.toLowerCase().includes(searchQuery.toLowerCase());
     return matchesFilter && matchesSearch;
   });
+
+  if (loading) {
+    return (
+      <div className="p-4 sm:p-6 lg:p-8 w-full bg-gray-50 min-h-screen font-inter">
+        <div className="bg-white p-4 sm:p-6 rounded-2xl shadow-lg">
+          <div className="flex items-center justify-center h-64">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+            <span className="ml-3 text-gray-600">Loading patients...</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     // Overall page background: light gray for the whole page content area
@@ -105,6 +98,25 @@ const PatientManagementPage = () => {
         <h2 className="text-3xl font-bold text-gray-800 mb-6">
           Patient Management Dashboard
         </h2>
+
+        {error && (
+          <div className="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded">
+            {error}
+          </div>
+        )}
+
+        {/* Information note about email */}
+        <div className="mb-4 p-3 bg-blue-50 border border-blue-200 text-blue-700 rounded">
+          <div className="flex items-center">
+            <svg className="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+              <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
+            </svg>
+            <span className="text-sm">
+              <strong>Note:</strong> Email addresses are stored in the user accounts system. 
+              Patient email information can be accessed through the user management interface.
+            </span>
+          </div>
+        </div>
 
         {/* Top Summary Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
@@ -206,7 +218,10 @@ const PatientManagementPage = () => {
           </div>
 
           {/* Add New Patient Button */}
-          <button className="flex items-center px-4 py-2 bg-green-500 text-white rounded-xl shadow-md hover:bg-green-600 transition duration-200 w-full sm:w-auto justify-center">
+          <button 
+            onClick={() => window.location.href = '/receptionist'}
+            className="flex items-center px-4 py-2 bg-green-500 text-white rounded-xl shadow-md hover:bg-green-600 transition duration-200 w-full sm:w-auto justify-center"
+          >
             {/* Plus Icon */}
             <Plus size={20} className="mr-2" strokeWidth={2.5} />{" "}
             {/* Lucide icon */}
