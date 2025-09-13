@@ -82,13 +82,61 @@ MediCore is a complete hospital management solution designed to handle all aspec
 
 ## **Quick Start**
 
-### **Prerequisites**
+### **🐳 Docker Setup (Recommended)**
+
+The easiest way to run MediCore3 is using Docker. This makes the application portable and ready to run on any device.
+
+#### **Prerequisites**
+- Docker Desktop (Windows/Mac) or Docker Engine (Linux)
+- Git
+
+#### **One-Command Setup**
+
+**Windows:**
+```bash
+# Double-click start.bat or run in Command Prompt
+start.bat
+```
+
+**Linux/Mac:**
+```bash
+# Make script executable and run
+chmod +x start.sh
+./start.sh
+```
+
+**Manual Docker Commands:**
+```bash
+# Clone the repository
+git clone <repository-url>
+cd medicore3
+
+# Build and start all services
+docker compose up --build -d
+
+# Check service status
+docker compose ps
+```
+
+#### **Access Points (Docker)**
+- Authentication Portal: `http://localhost:3000`
+- Main Dashboard: `http://localhost:4200`
+- Backend API: `http://localhost:9090`
+- Database: `localhost:5432`
+
+📚 **For detailed Docker setup instructions, see [DOCKER_SETUP.md](DOCKER_SETUP.md)**
+
+---
+
+### **🛠️ Manual Setup (Development)**
+
+#### **Prerequisites**
 - Node.js (v18 or higher)
 - Java 17 or higher
 - PostgreSQL (v12 or higher)
 - Maven 3.6+
 
-### **Installation**
+#### **Installation**
 
 1. **Clone the repository**
    ```bash
