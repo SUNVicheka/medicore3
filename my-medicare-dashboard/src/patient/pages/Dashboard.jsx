@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
 import { useAuth } from "../../contexts/AuthContext";
-import { appointmentAPI, patientAPI } from "../../services/apiService";
 import WelcomeCard from "../components/WelcomeCard.jsx";
 import InfoCards from "../../common/InfoCards.jsx";
 import MedicationLookup from "../../common/MedicationLookup.jsx";
@@ -10,39 +9,45 @@ import BillingHistoryTable from "../components/BillingHistoryTable.jsx";
 // This component will represent the main dashboard view for patients.
 const Dashboard = () => {
   const { user } = useAuth();
-  const [appointments, setAppointments] = useState([]);
-  const [billingHistory, setBillingHistory] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  // Fetch patient's appointments
-  const fetchAppointments = async () => {
-    try {
-      const response = await appointmentAPI.getAppointments();
-      const appointmentsData = response.data || response;
-      
-      if (Array.isArray(appointmentsData)) {
-        // Filter appointments for current patient
-        const patientAppointments = appointmentsData
-          .filter(appointment => appointment.patientId === parseInt(user?.userId))
-          .map(appointment => ({
-            id: appointment.apptId,
-            name: user?.firstName + " " + user?.lastName,
-            date: new Date(appointment.scheduledOn).toLocaleDateString(),
-            time: new Date(appointment.scheduledOn).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-            status: appointment.status || "Scheduled",
-            situation: appointment.status === "Completed" ? "check" : 
-                      appointment.status === "Cancelled" ? "x" : "alert",
-            reason: appointment.reason || "General Consultation"
-          }));
-        
-        setAppointments(patientAppointments);
-      }
-    } catch (err) {
-      console.error("Error fetching appointments:", err);
-      setError("Failed to load appointments");
+  
+  // Static sample data for patient appointments
+  const staticAppointments = [
+    {
+      id: 1,
+      name: user?.firstName ? `${user.firstName} ${user.lastName}` : "John Smith",
+      date: "01/15/2024",
+      time: "10:00 AM",
+      status: "Scheduled",
+      situation: "alert",
+      reason: "Regular checkup",
+      avatar: "https://placehold.co/40x40/ADD8E6/000000?text=JS"
+    },
+    {
+      id: 2,
+      name: user?.firstName ? `${user.firstName} ${user.lastName}` : "John Smith",
+      date: "01/20/2024",
+      time: "02:30 PM",
+      status: "Confirmed",
+      situation: "check",
+      reason: "Follow-up consultation",
+      avatar: "https://placehold.co/40x40/90EE90/000000?text=JS"
+    },
+    {
+      id: 3,
+      name: user?.firstName ? `${user.firstName} ${user.lastName}` : "John Smith",
+      date: "01/25/2024",
+      time: "09:15 AM",
+      status: "Scheduled",
+      situation: "alert",
+      reason: "Annual physical",
+      avatar: "https://placehold.co/40x40/DDA0DD/000000?text=JS"
     }
-  };
+  ];
+
+  const [appointments, setAppointments] = useState(staticAppointments);
+  const [billingHistory, setBillingHistory] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   // Generate sample billing history based on appointments
   const generateBillingHistory = (appointments) => {
@@ -67,19 +72,8 @@ const Dashboard = () => {
   };
 
   useEffect(() => {
-    const loadData = async () => {
-      setLoading(true);
-      await fetchAppointments();
-      setLoading(false);
-    };
-    
-    loadData();
-  }, [user]);
-
-  useEffect(() => {
-    if (appointments.length > 0) {
-      generateBillingHistory(appointments);
-    }
+    // Generate billing history from static appointments
+    generateBillingHistory(appointments);
   }, [appointments]);
   if (loading) {
     return (

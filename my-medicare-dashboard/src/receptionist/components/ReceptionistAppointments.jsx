@@ -1,97 +1,83 @@
-import React, { useState, useEffect } from "react";
-import {
-  appointmentAPI,
-  patientAPI,
-  doctorAPI,
-} from "../../services/apiService.js";
+import React, { useState } from "react";
 import CreateAppointmentForm from "./CreateAppointmentForm.jsx";
 
 const ReceptionistAppointments = () => {
-  const [appointments, setAppointments] = useState([]);
-  const [patients, setPatients] = useState({});
-  const [doctors, setDoctors] = useState({});
-  const [loading, setLoading] = useState(true);
+  // Static sample data for appointments
+  const staticAppointments = [
+    {
+      apptId: 1,
+      patientId: 1,
+      doctorId: 1,
+      scheduledOn: "2024-01-15T10:00:00",
+      reason: "Regular checkup",
+      status: "Scheduled"
+    },
+    {
+      apptId: 2,
+      patientId: 2,
+      doctorId: 2,
+      scheduledOn: "2024-01-15T11:00:00",
+      reason: "Follow-up consultation",
+      status: "Confirmed"
+    },
+    {
+      apptId: 3,
+      patientId: 3,
+      doctorId: 1,
+      scheduledOn: "2024-01-15T14:00:00",
+      reason: "Annual physical",
+      status: "Scheduled"
+    },
+    {
+      apptId: 4,
+      patientId: 4,
+      doctorId: 3,
+      scheduledOn: "2024-01-16T09:00:00",
+      reason: "Specialist consultation",
+      status: "Confirmed"
+    },
+    {
+      apptId: 5,
+      patientId: 5,
+      doctorId: 2,
+      scheduledOn: "2024-01-16T15:30:00",
+      reason: "Prescription refill",
+      status: "Scheduled"
+    }
+  ];
+
+  // Static sample data for patients
+  const staticPatients = {
+    1: { patientId: 1, fullName: "John Smith", email: "john@example.com" },
+    2: { patientId: 2, fullName: "Sarah Johnson", email: "sarah@example.com" },
+    3: { patientId: 3, fullName: "Michael Brown", email: "michael@example.com" },
+    4: { patientId: 4, fullName: "Emily Davis", email: "emily@example.com" },
+    5: { patientId: 5, fullName: "David Wilson", email: "david@example.com" }
+  };
+
+  // Static sample data for doctors
+  const staticDoctors = {
+    1: { doctorId: 1, firstName: "Dr. Robert", lastName: "Anderson", fullName: "Dr. Robert Anderson" },
+    2: { doctorId: 2, firstName: "Dr. Lisa", lastName: "Martinez", fullName: "Dr. Lisa Martinez" },
+    3: { doctorId: 3, firstName: "Dr. James", lastName: "Taylor", fullName: "Dr. James Taylor" }
+  };
+
+  const [appointments, setAppointments] = useState(staticAppointments);
+  const [patients, setPatients] = useState(staticPatients);
+  const [doctors, setDoctors] = useState(staticDoctors);
+  const [loading, setLoading] = useState(false);
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [showEditForm, setShowEditForm] = useState(false);
   const [editingAppointment, setEditingAppointment] = useState(null);
   const [error, setError] = useState("");
 
-  // Fetch appointments on component mount
-  useEffect(() => {
-    fetchAppointments();
-    fetchPatientsAndDoctors();
-  }, []);
-
-  const fetchPatientsAndDoctors = async () => {
-    try {
-      // Fetch all patients and doctors to populate the lookup objects
-      const patientsResponse = await patientAPI.getPatients();
-      const doctorsResponse = await doctorAPI.getDoctors();
-
-      console.log("Patients response:", patientsResponse);
-      console.log("Doctors response:", doctorsResponse);
-
-      const patientsMap = {};
-      const doctorsMap = {};
-
-      // Handle both direct response and nested data property
-      const patientsData = patientsResponse.data || patientsResponse;
-      const doctorsData = doctorsResponse.data || doctorsResponse;
-
-      if (patientsData && Array.isArray(patientsData)) {
-        patientsData.forEach((patient) => {
-          patientsMap[patient.patientId] = patient;
-        });
-      }
-
-      if (doctorsData && Array.isArray(doctorsData)) {
-        doctorsData.forEach((doctor) => {
-          if (doctor.user) {
-            doctor.firstName = doctor.user.firstName;
-            doctor.lastName = doctor.user.lastName;
-          }
-          doctorsMap[doctor.doctorId] = doctor;
-        });
-      }
-
-      console.log("Patients map:", patientsMap);
-      console.log("Doctors map:", doctorsMap);
-
-      setPatients(patientsMap);
-      setDoctors(doctorsMap);
-    } catch (error) {
-      console.error("Error fetching patients and doctors:", error);
-    }
-  };
-
-  const fetchAppointments = async () => {
-    try {
-      setLoading(true);
-      const response = await appointmentAPI.getAppointments();
-      console.log("Appointments response:", response);
-      console.log("Appointments data:", response.data);
-
-      // Handle both direct response and nested data property
-      const appointmentsData = response.data || response;
-      setAppointments(Array.isArray(appointmentsData) ? appointmentsData : []);
-      setError("");
-    } catch (error) {
-      console.error("Error fetching appointments:", error);
-      setError("Failed to load appointments");
-    } finally {
-      setLoading(false);
-    }
-  };
-
   const handleAppointmentCreated = () => {
-    // Refresh appointments list after creating a new one
-    fetchAppointments();
+    // For static data, we'll just close the form
     setShowCreateForm(false);
   };
 
   const handleAppointmentUpdated = () => {
-    // Refresh appointments list after updating
-    fetchAppointments();
+    // For static data, we'll just close the form
     setShowEditForm(false);
     setEditingAppointment(null);
   };
@@ -103,13 +89,8 @@ const ReceptionistAppointments = () => {
 
   const handleDeleteAppointment = async (appointmentId) => {
     if (window.confirm("Are you sure you want to delete this appointment?")) {
-      try {
-        await appointmentAPI.deleteAppointment(appointmentId);
-        fetchAppointments(); // Refresh the appointment list
-      } catch (err) {
-        console.error("Error deleting appointment:", err);
-        alert("Failed to delete appointment");
-      }
+      // For static data, remove from state
+      setAppointments(prev => prev.filter(apt => apt.apptId !== appointmentId));
     }
   };
 
@@ -230,20 +211,6 @@ const ReceptionistAppointments = () => {
                   const patient = patients[appointment.patientId];
                   const doctor = doctors[appointment.doctorId];
 
-                  console.log("Appointment:", appointment);
-                  console.log(
-                    "Patient ID:",
-                    appointment.patientId,
-                    "Patient:",
-                    patient
-                  );
-                  console.log(
-                    "Doctor ID:",
-                    appointment.doctorId,
-                    "Doctor:",
-                    doctor
-                  );
-
                   return (
                     <tr key={appointment.apptId}>
                       <td className="px-6 py-4 text-sm font-medium text-gray-900 overflow-hidden text-ellipsis">
@@ -338,33 +305,8 @@ const EditAppointmentForm = ({
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    try {
-      // Format the data the same way as in CreateAppointmentForm
-      const scheduledDate = new Date(formData.scheduledOn);
-      const formattedDateTime = scheduledDate.toISOString().slice(0, 19); // Remove milliseconds
-
-      const appointmentData = {
-        scheduledOn: formattedDateTime,
-        doctorId: parseInt(formData.doctorId),
-        patientId: parseInt(formData.patientId),
-        reason: formData.reason,
-      };
-
-      console.log("Updating appointment with data:", appointmentData);
-
-      await appointmentAPI.updateAppointment(
-        appointment.apptId,
-        appointmentData
-      );
-      onAppointmentUpdated();
-    } catch (err) {
-      console.error("Error updating appointment:", err);
-      console.error("Error response:", err.response);
-      alert(
-        "Failed to update appointment: " +
-          (err.response?.data?.message || err.message)
-      );
-    }
+    // For static data, we'll just close the form
+    onAppointmentUpdated();
   };
 
   return (

@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import { appointmentAPI } from "../../services/apiService.js";
 
 const CreateAppointmentForm = ({
   onAppointmentCreated,
@@ -69,8 +68,9 @@ const CreateAppointmentForm = ({
 
       console.log("Formatted appointment data:", appointmentData);
 
-      const response = await appointmentAPI.addAppointment(appointmentData);
-      console.log("Appointment created successfully:", response);
+      // For static data, we'll just simulate success
+      await new Promise(resolve => setTimeout(resolve, 1000)); // Simulate API delay
+      
       setMessage("Appointment created successfully!");
       setIsError(false);
 
@@ -87,12 +87,7 @@ const CreateAppointmentForm = ({
       }
     } catch (error) {
       console.error("Error creating appointment:", error);
-      console.error("Error response:", error.response);
-      console.error("Error message:", error.message);
-      setMessage(
-        error.response?.data?.message ||
-          "Failed to create appointment. Please try again."
-      );
+      setMessage("Failed to create appointment. Please try again.");
       setIsError(true);
     } finally {
       setIsSubmitting(false);
